@@ -410,6 +410,11 @@ test('detector table exposes all eight required tactics', () => {
   ]);
 });
 
+test('test script enumerates files for every supported Node version', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(pkg.scripts.test, 'node --test --test-concurrency=1 test/*.test.js');
+});
+
 test('print and touch rules ship without a meta frame-ancestors console warning', async () => {
   const [html, css] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
