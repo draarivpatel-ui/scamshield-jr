@@ -8,10 +8,16 @@
   <meta property="og:description" content="An offline scam-message explainer that helps families inspect pressure tactics and verify through a trusted route.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://aariv.xyz/scamshield-jr/">
-  <meta property="og:image" content="https://aariv.xyz/scamshield-jr/assets/analyzer-1440x900.png">
+  <meta property="og:image" content="https://aariv.xyz/scamshield-jr/docs/og-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ScamShield Jr workbench: a one-click comparison of a locked bank account scam scoring 43 of 100 against a school pickup notice scoring 0 of 100, both still unverified.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="ScamShield Jr">
   <meta name="twitter:description" content="Inspect scam tactics offline, then pause and verify through a trusted route.">
+  <meta name="twitter:image" content="https://aariv.xyz/scamshield-jr/docs/og-preview.png">
+  <meta name="twitter:image:alt" content="ScamShield Jr workbench: a one-click comparison of a locked bank account scam scoring 43 of 100 against a school pickup notice scoring 0 of 100, both still unverified.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>ScamShield Jr</title>
@@ -35,6 +41,14 @@
   </header>
 
   <main id="main">
+    <section class="judge-demo" id="judge-demo" aria-label="Compare two messages">
+      <div class="judge-brief">
+        <p class="problem-statement">Paste a suspicious message and see the exact tactics pressuring your family, offline, before anyone replies.</p>
+        <p class="judge-note">A zero score means no rule matched. It does not prove a message is genuine, so verify through a trusted route.</p>
+      </div>
+      <div class="judge-pair" id="judge-pair" role="group" aria-label="Load a comparison message into the analyzer"></div>
+    </section>
+
     <section class="workbench" aria-labelledby="app-title">
       <div class="title-panel">
         <h1 id="app-title">ScamShield Jr</h1>

@@ -436,3 +436,51 @@ test('truncateCodePoints never splits an emoji surrogate pair', () => {
   assert.equal(Array.from(truncated).length, 5);
   assert.equal(truncateCodePoints(`family ${emoji} emergency`, 88), `family ${emoji} emergency`);
 });
+
+test('judge comparison pairs a pressured scam with an ordinary notice and never calls either safe', async () => {
+  const [html, app] = await Promise.all([
+    readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../src/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /<section class="judge-demo" id="judge-demo" aria-label="[^"]+">/);
+  assert.match(html, /<div class="judge-pair" id="judge-pair" role="group" aria-label="[^"]+"><\/div>/);
+
+  const ids = /const JUDGE_SAMPLE_IDS = \[([^\]]+)\];/.exec(app)?.[1].match(/'[^']+'/g)?.map((id) => id.slice(1, -1));
+  assert.deepEqual(ids, ['bank-account-lock', 'school-pickup-change']);
+  const [scam, notice] = ids.map((id) => analyzeMessage(drillById(id).input));
+  assert.equal(scam.verdict.score, 43);
+  assert.ok(scam.tactics.some((item) => item.status === 'detected'), 'the scam side must match at least one tactic');
+  assert.equal(notice.verdict.score, 0);
+  assert.equal(notice.tactics.some((item) => item.status === 'detected'), false);
+  assert.match(notice.verdict.label, /unverified$/);
+
+  const judge = html.match(/<section class="judge-demo"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(judge, 'judge comparison section is missing');
+  assert.doesNotMatch(judge, /\bsafe\b/i);
+  assert.match(judge, /does not prove a message is genuine/);
+});
+
+test('social preview image is a committed 1200x630 PNG', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const meta = (key) => new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`).exec(html)?.[1];
+  const image = meta('og:image');
+  assert.ok(image, 'og:image is missing');
+  assert.equal(meta('twitter:image'), image, 'twitter:image must point at the same file as og:image');
+  assert.equal(meta('twitter:card'), 'summary_large_image');
+  assert.equal(meta('og:image:width'), '1200');
+  assert.equal(meta('og:image:height'), '630');
+  const relative = new URL(image).pathname.replace(/^\/scamshield-jr\//, '');
+  assert.ok(!relative.startsWith('/'), `og:image must resolve inside this repository: ${image}`);
+  const png = await readFile(new URL(`../${relative}`, import.meta.url));
+  assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG', `${relative} is not a PNG`);
+  assert.equal(png.readUInt32BE(16), 1200, `${relative} must be 1200 pixels wide`);
+  assert.equal(png.readUInt32BE(20), 630, `${relative} must be 630 pixels tall`);
+});
+
+test('markup carries no inline style or handler that the page CSP would block', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const csp = /<meta[^>]+http-equiv="Content-Security-Policy"[^>]+content="([^\"]+)"/i.exec(html)?.[1] ?? '';
+  assert.doesNotMatch(csp, /'unsafe-inline'/);
+  assert.doesNotMatch(html, /\sstyle="/i);
+  assert.doesNotMatch(html, /\son[a-z]+="/i);
+});

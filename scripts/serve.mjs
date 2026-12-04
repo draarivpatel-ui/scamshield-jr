@@ -7,7 +7,7 @@ const types = {
   html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', json: 'application/json',
   png: 'image/png', mp4: 'video/mp4', wav: 'audio/wav', woff2: 'font/woff2', txt: 'text/plain', md: 'text/markdown',
 };
-const allow = /^(?:index\.html|styles\.css|favicon\.svg|src\/[a-z-]+\.js|assets\/(?:fonts\/)?[a-z0-9.-]+|video\/[a-z0-9.-]+|README\.md|DEVPOST\.md)$/;
+const allow = /^(?:index\.html|styles\.css|favicon\.svg|src\/[a-z-]+\.js|assets\/(?:fonts\/)?[a-z0-9.-]+|video\/[a-z0-9.-]+|docs\/[a-z0-9.-]+|README\.md|DEVPOST\.md)$/;
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export async function serve(port = 0, prefix = '/') {

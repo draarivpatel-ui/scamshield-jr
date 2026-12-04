@@ -27,9 +27,13 @@ const SAMPLES = [
   { id: 'bank-statement-notice', title: 'Bank statement notice', input: drillById('bank-statement-notice').input },
 ];
 
+// The pair shown above the fold: one pressured scam and one ordinary notice.
+const JUDGE_SAMPLE_IDS = ['bank-account-lock', 'school-pickup-change'];
+
 const state = {
   analysis: null,
   input: null,
+  loadedSampleId: null,
   mode: 'analyze',
   selectedDrillId: DRILLS[0].id,
   drillSelections: new Set(),
@@ -41,6 +45,7 @@ const $ = (selector) => document.querySelector(selector);
 
 const els = {
   form: $('#analyzer-form'),
+  judgePair: $('#judge-pair'),
   sampleSelect: $('#sample-select'),
   channel: $('#channel'),
   displayName: $('#display-name'),
@@ -133,6 +138,56 @@ function loadSample(sampleId, analyze = true) {
   els.sampleSelect.value = sample.id;
   if (analyze) runAnalysis();
   return true;
+}
+
+// True when the form still shows a sample exactly as authored, which is what
+// makes that sample's comparison tile read as the one in the analyzer.
+function formMatchesSample(input, sample) {
+  const source = sample.input;
+  const names = (items) => (items || []).map((item) => item.name || String(item)).join('\n');
+  return input.channel === (source.channel || 'email')
+    && input.displayName === (source.displayName || '')
+    && input.sender === (source.sender || '')
+    && input.replyTo === (source.replyTo || '')
+    && input.body === (source.body || '')
+    && names(input.attachments) === names(source.attachments);
+}
+
+function renderJudgeTiles() {
+  els.judgePair.replaceChildren();
+  for (const sampleId of JUDGE_SAMPLE_IDS) {
+    const sample = SAMPLES.find((item) => item.id === sampleId);
+    const analysis = analyzeMessage(sample.input);
+    const score = analysis.verdict.score;
+    const tile = el('button', 'judge-tile');
+    tile.type = 'button';
+    tile.dataset.sampleId = sampleId;
+    tile.setAttribute('aria-pressed', 'false');
+    tile.addEventListener('click', () => loadSample(sampleId));
+    const head = el('span', 'judge-tile-head');
+    head.append(el('strong', '', sample.title));
+    const scoreBox = el('span', 'judge-score');
+    scoreBox.append(el('span', 'judge-number', String(score)), el('span', 'judge-out-of', 'of 100'));
+    const meterRow = el('span', 'judge-meter-row');
+    const meter = el('span', 'judge-meter');
+    meter.setAttribute('aria-hidden', 'true');
+    const fill = el('span', 'judge-fill');
+    fill.style.setProperty('--score-width', `${score}%`);
+    meter.append(fill);
+    meterRow.append(meter, el('span', 'judge-state', 'Click to load'));
+    tile.append(head, scoreBox, el('span', 'judge-label', analysis.verdict.label), meterRow);
+    els.judgePair.append(tile);
+  }
+}
+
+function syncJudgeTiles() {
+  const loaded = state.input ? SAMPLES.find((sample) => formMatchesSample(state.input, sample)) : null;
+  state.loadedSampleId = loaded ? loaded.id : null;
+  for (const tile of els.judgePair.querySelectorAll('.judge-tile')) {
+    const inAnalyzer = tile.dataset.sampleId === state.loadedSampleId;
+    tile.setAttribute('aria-pressed', String(inAnalyzer));
+    tile.querySelector('.judge-state').textContent = inAnalyzer ? 'In the analyzer' : 'Click to load';
+  }
 }
 
 function severityWord(severity) {
@@ -345,6 +400,7 @@ function runAnalysis() {
   renderVerdict();
   renderEvidence();
   renderTactics();
+  syncJudgeTiles();
   return state.analysis;
 }
 
@@ -356,6 +412,7 @@ function clearAnalysis() {
   renderVerdict();
   renderEvidence();
   renderTactics();
+  syncJudgeTiles();
   els.body.focus();
 }
 
@@ -517,6 +574,7 @@ function bindEvents() {
 function init() {
   populateSamples();
   bindEvents();
+  renderJudgeTiles();
   loadSample('bank-account-lock');
   renderDrill();
   window.__scamshield = {
@@ -540,6 +598,7 @@ function init() {
       return {
         mode: state.mode,
         analysis: state.analysis,
+        loadedSampleId: state.loadedSampleId,
         selectedDrillId: state.selectedDrillId,
         drillSelections: [...state.drillSelections],
         drillCategory: state.drillCategory,

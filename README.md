@@ -2,6 +2,16 @@
 
 **Live demo** [https://aariv.xyz/scamshield-jr/](https://aariv.xyz/scamshield-jr/)
 
+## See it in one click
+
+Paste a suspicious message and see the exact tactics pressuring your family, offline, before anyone replies. The first screen holds that promise next to a two-message comparison. The locked bank account scam scores 43 of 100 as a high-pressure pattern. The school pickup change scores 0 of 100 and still reads as unverified, because no rule match does not prove a message is genuine. Click either message to load it into the analyzer.
+
+![One-click comparison with the locked bank account scam loaded in the analyzer at 43 of 100](docs/judge-demo-scam-1440x900.png)
+
+![The school pickup change loaded at 0 of 100, no rule match and still unverified](docs/judge-demo-notice-1440x900.png)
+
+![Evidence notebook highlighting the matched tactics in the locked bank account scam](docs/evidence-notebook-1440x900.png)
+
 ScamShield Jr is an offline scam-message explainer for families. A student pastes a synthetic SMS, email or direct message, and the prototype shows which manipulation tactics appear, where they appear and what the family can say next.
 
 The project is a working prototype for SafeSpace Hacks. It runs as static HTML, CSS and JavaScript with zero dependencies and no network calls.
@@ -58,13 +68,13 @@ npm test
 npm run serve
 ```
 
-Open the printed local URL. The app itself is static and can also be deployed by copying `index.html`, `styles.css`, `favicon.svg`, `src/` and `assets/fonts/` to any static host.
+Open the printed local URL. The app itself is static and can also be deployed by copying `index.html`, `styles.css`, `favicon.svg`, `src/`, `assets/fonts/` and `docs/og-preview.png` to any static host. The last file is the social preview named by the `og:image` and `twitter:image` tags.
 
 ## Verification
 
-- `node --test` runs 41 tests with 147 deterministic assertion statements.
-- `npm run check` drives headless Chrome through analyzer and drill interactions, checks same-origin resource loading and checks a 390 pixel mobile layout for horizontal overflow.
-- `npm run shots` captures three real 1440 by 900 PNG screenshots into `assets/`.
+- `node --test` runs 44 tests with 170 deterministic assertion statements.
+- `npm run check` drives headless Chrome through the one-click comparison, the analyzer and the drill, checks same-origin resource loading, fails on any console error or page exception, and checks a 390 pixel mobile layout for horizontal overflow.
+- `npm run shots` captures three real 1440 by 900 PNG screenshots into `assets/`, plus the three screenshots above and the 1200 by 630 social preview `docs/og-preview.png` into `docs/`.
 
 ## Screenshots
 
