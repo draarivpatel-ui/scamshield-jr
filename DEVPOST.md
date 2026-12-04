@@ -62,8 +62,8 @@ HTML, CSS, JavaScript, Node.js, node test runner, headless Chrome and ffmpeg.
 
 ## Links
 
-- Demo video is committed at `video/demo.mp4`
-- Live prototype is at https://aariv.me/scamshield-jr/
+- [Demo video](video/demo.mp4) is committed in this repository
+- Live prototype is at https://aariv.xyz/scamshield-jr/
 - Source repository is at https://github.com/draarivpatel-ui/scamshield-jr
 
 ## AI disclosure

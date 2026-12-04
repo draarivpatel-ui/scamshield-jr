@@ -223,6 +223,14 @@ h1 {
   text-wrap: balance;
 }
 
+.scenario-line {
+  max-width: 25ch;
+  margin: 16px 0 0;
+  color: var(--ink-soft);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 h2 {
   margin-bottom: 0;
   font-size: clamp(1.28rem, 1.8vw, 1.72rem);
@@ -1060,6 +1068,10 @@ body.drill-active .mode-switch {
   display: flex;
   width: auto;
   margin-top: 0;
+}
+
+body.drill-active .scenario-line {
+  display: none;
 }
 
 body.drill-active .notebook-tabs {

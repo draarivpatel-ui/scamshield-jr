@@ -1,5 +1,7 @@
 # ScamShield Jr
 
+**Live demo** [https://aariv.xyz/scamshield-jr/](https://aariv.xyz/scamshield-jr/)
+
 ScamShield Jr is an offline scam-message explainer for families. A student pastes a synthetic SMS, email or direct message, and the prototype shows which manipulation tactics appear, where they appear and what the family can say next.
 
 The project is a working prototype for SafeSpace Hacks. It runs as static HTML, CSS and JavaScript with zero dependencies and no network calls.
@@ -66,15 +68,15 @@ Open the printed local URL. The app itself is static and can also be deployed by
 
 ## Screenshots
 
-![Analyzer workbench](assets/analyzer-1440x900.png)
+[![Analyzer workbench](assets/analyzer-1440x900.png)](assets/analyzer-1440x900.png)
 
-![Highlighted evidence and tactic verdicts](assets/evidence-1440x900.png)
+[![Highlighted evidence and tactic verdicts](assets/evidence-1440x900.png)](assets/evidence-1440x900.png)
 
-![Practice drill grading](assets/drill-1440x900.png)
+[![Practice drill grading](assets/drill-1440x900.png)](assets/drill-1440x900.png)
 
 ## Demo video
 
-The narrated demo is committed at `video/demo.mp4`. It was recorded with the local headless-Chrome capture script and is not uploaded to YouTube.
+[Watch the narrated demo video](video/demo.mp4). It was recorded with the local headless-Chrome capture script and is not uploaded to YouTube.
 
 ## Privacy and data use
 
