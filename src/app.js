@@ -6,6 +6,7 @@ import {
   gradeDrill,
   truncateCodePoints,
 } from './scamshield-core.js';
+import { JUDGE_SAMPLE_IDS, JUDGE_TOTAL_MS, buildJudgeScript } from './judge.js';
 
 const LOOKALIKE_SAMPLE = {
   id: 'lookalike-payment',
@@ -26,9 +27,6 @@ const SAMPLES = [
   { id: 'school-pickup-change', title: 'School pickup change', input: drillById('school-pickup-change').input },
   { id: 'bank-statement-notice', title: 'Bank statement notice', input: drillById('bank-statement-notice').input },
 ];
-
-// The pair shown above the fold: one pressured scam and one ordinary notice.
-const JUDGE_SAMPLE_IDS = ['bank-account-lock', 'school-pickup-change'];
 
 const state = {
   analysis: null,
@@ -71,6 +69,24 @@ const els = {
   gradeDrillButton: $('#grade-drill'),
   resetDrillButton: $('#reset-drill'),
   gradePanel: $('#grade-panel'),
+  judgeRun: $('#judge-run'),
+  judgeRunLabel: $('#judge-run-label'),
+  judgeClock: $('#judge-clock'),
+  judgeFill: $('#judge-fill'),
+  judgePhase: $('#judge-phase'),
+  judgeVerdict: $('#judge-verdict'),
+  judgeDetail: $('#judge-detail'),
+  judgeMetrics: $('#judge-metrics'),
+};
+
+const judge = {
+  running: false,
+  done: false,
+  script: null,
+  phase: -1,
+  phaseAt: 0,
+  timers: [],
+  ticker: null,
 };
 
 function el(tag, className = '', text = '') {
@@ -547,6 +563,91 @@ function gradeCurrentDrill() {
   return state.drillGrade;
 }
 
+function clearJudgeTimers() {
+  for (const timer of judge.timers) window.clearTimeout(timer);
+  window.clearInterval(judge.ticker);
+  judge.timers = [];
+  judge.ticker = null;
+}
+
+function stopJudge() {
+  clearJudgeTimers();
+  judge.running = false;
+  judge.done = false;
+  judge.phase = -1;
+}
+
+function finishJudge() {
+  if (!judge.running || !judge.script) return;
+  clearJudgeTimers();
+  judge.running = false;
+  judge.done = true;
+  judge.phase = judge.script.phases.length;
+  renderJudgeProof();
+}
+
+function jumpJudge(index) {
+  if (!judge.running || !judge.script) return;
+  judge.phase = Math.max(0, Math.min(judge.script.phases.length - 1, index));
+  judge.phaseAt = Date.now();
+  renderJudgeProof();
+}
+
+function startJudge() {
+  if (judge.running) {
+    stopJudge();
+    renderJudgeProof();
+    return;
+  }
+  stopJudge();
+  judge.script = buildJudgeScript();
+  judge.running = true;
+  judge.done = false;
+  judge.phase = 0;
+  judge.phaseAt = Date.now();
+  judge.script.phases.forEach((phase, index) => {
+    judge.timers.push(window.setTimeout(() => jumpJudge(index), index * judge.script.phaseMs));
+  });
+  judge.timers.push(window.setTimeout(finishJudge, judge.script.totalMs));
+  judge.ticker = window.setInterval(renderJudgeClock, 200);
+  renderJudgeProof();
+}
+
+function clockText(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  return `0:${String(seconds).padStart(2, '0')}`;
+}
+
+function renderJudgeClock() {
+  const total = judge.script ? judge.script.totalMs : JUDGE_TOTAL_MS;
+  const phaseMs = judge.script ? judge.script.phaseMs : total;
+  const elapsed = judge.running
+    ? Math.min(total, judge.phase * phaseMs + Math.min(phaseMs, Date.now() - judge.phaseAt))
+    : judge.done ? total : 0;
+  els.judgeClock.textContent = clockText(total - elapsed);
+  els.judgeFill.style.width = `${Math.min(100, (elapsed / total) * 100)}%`;
+}
+
+function renderMetric(metric) {
+  const row = el('div', 'proof-metric');
+  row.append(el('dt', '', metric.label), el('dd', '', metric.value));
+  return row;
+}
+
+function renderJudgeProof() {
+  const script = judge.script || buildJudgeScript();
+  const current = judge.running ? script.phases[judge.phase] || script.phases[0] : null;
+  const view = current || (judge.done ? script.closing : script.resting);
+  els.judgeRunLabel.textContent = judge.running ? 'Stop demo' : judge.done ? 'Replay 30s Judge Demo' : 'Run 30s Judge Demo';
+  els.judgePhase.textContent = current
+    ? `${judge.phase + 1} of ${script.phases.length} - ${current.label}`
+    : judge.done ? 'Proof complete' : 'Live proof ready';
+  els.judgeVerdict.textContent = view.verdict;
+  els.judgeDetail.textContent = view.detail;
+  els.judgeMetrics.replaceChildren(...view.metrics.map(renderMetric));
+  renderJudgeClock();
+}
+
 function bindEvents() {
   els.form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -569,18 +670,21 @@ function bindEvents() {
   }
   els.gradeDrillButton.addEventListener('click', gradeCurrentDrill);
   els.resetDrillButton.addEventListener('click', resetDrill);
+  els.judgeRun.addEventListener('click', startJudge);
 }
 
 function init() {
   populateSamples();
   bindEvents();
   renderJudgeTiles();
+  renderJudgeProof();
   loadSample('bank-account-lock');
   renderDrill();
   window.__scamshield = {
     analyze: runAnalysis,
     clear: clearAnalysis,
     loadSample,
+    runJudgeDemo: startJudge,
     selectDrill,
     setMode,
     gradeCurrentDrill,

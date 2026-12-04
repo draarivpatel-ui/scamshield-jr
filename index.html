@@ -41,10 +41,21 @@
   </header>
 
   <main id="main">
-    <section class="judge-demo" id="judge-demo" aria-label="Compare two messages">
+    <section class="judge-demo" id="judge-demo" aria-labelledby="judge-problem">
       <div class="judge-brief">
-        <p class="problem-statement">Paste a suspicious message and see the exact tactics pressuring your family, offline, before anyone replies.</p>
+        <p class="problem-statement" id="judge-problem">A pressured message can look routine until a family inspects the evidence before anyone replies.</p>
         <p class="judge-note">A zero score means no rule matched. It does not prove a message is genuine, so verify through a trusted route.</p>
+        <div class="judge-actions">
+          <button class="primary-action judge-run" id="judge-run" type="button" aria-controls="judge-proof"><span id="judge-run-label">Run 30s Judge Demo</span></button>
+          <span class="judge-clock" id="judge-clock" aria-hidden="true">0:30</span>
+        </div>
+        <div class="judge-progress" aria-hidden="true"><span id="judge-fill"></span></div>
+      </div>
+      <div class="judge-proof-card" id="judge-proof" aria-live="polite">
+        <span class="proof-phase" id="judge-phase">Live proof ready</span>
+        <p class="proof-verdict" id="judge-verdict">Waiting for the detector engine.</p>
+        <p class="proof-detail" id="judge-detail">The comparison uses the same rules and evidence spans as the analyzer below.</p>
+        <dl class="proof-metrics" id="judge-metrics"></dl>
       </div>
       <div class="judge-pair" id="judge-pair" role="group" aria-label="Load a comparison message into the analyzer"></div>
     </section>

@@ -17,6 +17,7 @@ import {
   sameDomainFamily,
   truncateCodePoints,
 } from '../src/scamshield-core.js';
+import { JUDGE_SAMPLE_IDS, buildJudgeScript } from '../src/judge.js';
 
 function tactic(result, id) {
   const item = result.tactics.find((candidate) => candidate.id === id);
@@ -442,11 +443,12 @@ test('judge comparison pairs a pressured scam with an ordinary notice and never 
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../src/app.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(html, /<section class="judge-demo" id="judge-demo" aria-label="[^"]+">/);
+  assert.match(html, /<section class="judge-demo" id="judge-demo" aria-labelledby="judge-problem">/);
   assert.match(html, /<div class="judge-pair" id="judge-pair" role="group" aria-label="[^"]+"><\/div>/);
 
-  const ids = /const JUDGE_SAMPLE_IDS = \[([^\]]+)\];/.exec(app)?.[1].match(/'[^']+'/g)?.map((id) => id.slice(1, -1));
+  const ids = [...JUDGE_SAMPLE_IDS];
   assert.deepEqual(ids, ['bank-account-lock', 'school-pickup-change']);
+  assert.match(app, /import \{ JUDGE_SAMPLE_IDS, JUDGE_TOTAL_MS, buildJudgeScript \} from '\.\/judge\.js';/);
   const [scam, notice] = ids.map((id) => analyzeMessage(drillById(id).input));
   assert.equal(scam.verdict.score, 43);
   assert.ok(scam.tactics.some((item) => item.status === 'detected'), 'the scam side must match at least one tactic');
@@ -458,6 +460,45 @@ test('judge comparison pairs a pressured scam with an ordinary notice and never 
   assert.ok(judge, 'judge comparison section is missing');
   assert.doesNotMatch(judge, /\bsafe\b/i);
   assert.match(judge, /does not prove a message is genuine/);
+});
+
+test('30s judge demo script is timed and computed by the detector engine', () => {
+  const script = buildJudgeScript();
+  const scamAnalysis = analyzeMessage(drillById('bank-account-lock').input);
+  const noticeAnalysis = analyzeMessage(drillById('school-pickup-change').input);
+  const scamDetected = scamAnalysis.tactics.filter((item) => item.status === 'detected');
+  const scamSpans = scamDetected.reduce((total, item) => total + item.matchedSpans.length, 0);
+
+  assert.equal(script.totalMs, 30000);
+  assert.equal(script.phaseMs, 10000);
+  assert.equal(script.phases.length, 3);
+  assert.equal(script.scam.score, scamAnalysis.verdict.score);
+  assert.equal(script.notice.score, noticeAnalysis.verdict.score);
+  assert.equal(script.scam.detectedCount, scamDetected.length);
+  assert.equal(script.scam.spanCount, scamSpans);
+  assert.match(script.phases[0].verdict, new RegExp(`${scamAnalysis.verdict.score} of ${scamAnalysis.verdict.maxScore}`));
+  assert.match(script.phases[0].detail, new RegExp(`${scamDetected.length} of ${DETECTOR_DEFINITIONS.length}`));
+  assert.match(script.phases[2].verdict, new RegExp(`${scamAnalysis.verdict.score - noticeAnalysis.verdict.score} points`));
+  assert.equal(script.closing.metrics.find((item) => item.label === 'Unchecked checks per message').value, String(scamAnalysis.unevaluated.length));
+  assert.equal(JSON.stringify(buildJudgeScript()), JSON.stringify(script));
+});
+
+test('30s judge demo markup places an explicit button and live proof card above the workbench', async () => {
+  const [html, app, judgeModule] = await Promise.all([
+    readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../src/app.js', import.meta.url), 'utf8'),
+    readFile(new URL('../src/judge.js', import.meta.url), 'utf8'),
+  ]);
+  const button = html.match(/<button[^>]*id="judge-run"[^>]*>[\s\S]*?<\/button>/)?.[0];
+  assert.ok(button, 'judge demo button is missing');
+  assert.match(button, /type="button"/);
+  assert.match(button, /aria-controls="judge-proof"/);
+  assert.match(button, /Run 30s Judge Demo/);
+  assert.match(html, /<div class="judge-proof-card" id="judge-proof" aria-live="polite">/);
+  assert.ok(html.indexOf('id="judge-run"') < html.indexOf('<section class="workbench"'), 'demo must be above the workbench');
+  assert.match(app, /els\.judgeRun\.addEventListener\('click', startJudge\)/);
+  assert.match(app, /buildJudgeScript\(\)/);
+  assert.doesNotMatch(judgeModule, /innerHTML/);
 });
 
 test('social preview image is a committed 1200x630 PNG', async () => {

@@ -313,9 +313,9 @@ h3 {
 
 .judge-demo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 16px 36px;
-  align-items: center;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1fr) 288px;
+  gap: 16px 28px;
+  align-items: stretch;
   margin-bottom: 20px;
 }
 
@@ -337,9 +337,113 @@ h3 {
   font-size: 0.9rem;
 }
 
+.judge-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.judge-run {
+  min-width: 190px;
+}
+
+.judge-clock {
+  min-width: 3.2ch;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.judge-progress {
+  height: 7px;
+  max-width: 280px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--paper-deep);
+}
+
+.judge-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transition: width 180ms linear;
+}
+
+.judge-proof-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.proof-phase {
+  color: var(--teal-deep);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.proof-verdict {
+  margin: 7px 0 0;
+  color: var(--ink);
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.proof-detail {
+  margin: 7px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.proof-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 14px;
+}
+
+.proof-metric {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+}
+
+.proof-metric dt {
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  line-height: 1.15;
+}
+
+.proof-metric dd {
+  margin: 3px 0 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
 .judge-pair {
   display: grid;
-  grid-template-columns: repeat(2, 288px);
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -1090,12 +1194,13 @@ legend {
   }
 
   .judge-demo {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
     gap: 12px 24px;
   }
 
   .judge-pair {
-    grid-template-columns: repeat(2, minmax(0, 250px));
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .verdict-panel {
@@ -1133,8 +1238,13 @@ legend {
   }
 
   .judge-pair {
+    grid-column: auto;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
+  }
+
+  .proof-metrics {
+    grid-template-columns: 1fr;
   }
 
   .title-panel {
